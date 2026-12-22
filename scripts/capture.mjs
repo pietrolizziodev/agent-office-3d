@@ -14,7 +14,7 @@ import { startDemo } from './chrome.mjs';
 const DOCS = fileURLToPath(new URL('../docs/', import.meta.url));
 const FRAMES = fileURLToPath(new URL('../.capture/', import.meta.url));
 const FPS = 25;
-const GIF = [9.5, 19]; // seconds of the video that become the GIF
+const GIF = [8.2, 18.2]; // seconds of the video that become the GIF
 const only = process.argv[2];
 
 const { browser, url, stop } = await startDemo(only === 'video' ? 5196 : 5197);
