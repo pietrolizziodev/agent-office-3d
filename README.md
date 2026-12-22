@@ -10,6 +10,8 @@
 |---|---|
 | ![Open plan office with 20 agents. One is in error and has a red pin above its desk](docs/open-plan.png) | <img src="docs/phone.png" alt="The same office on a phone" width="260"> |
 
+![The tower at night with 80 agents. Four red pins stick out of the roof: four agents need a person](docs/tower-night.png)
+
 ## The problem
 
 When a team runs five automations, a list is enough. At forty, a list of green and red rows stops working: nobody reads it,
