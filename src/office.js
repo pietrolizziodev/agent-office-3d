@@ -229,7 +229,7 @@ export function createOffice(host, options = {}) {
 
   function placeSelection() {
     const i = selectedId == null ? -1 : indexById(selectedId);
-    const shown = i >= 0 && crew.isShown(i);
+    const shown = i >= 0 && view === 'inside' && crew.isShown(i);
     ring.visible = shown;
     if (!shown) { label.hidden = true; return; }
     crew.foot(i, ring.position);

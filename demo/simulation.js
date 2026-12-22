@@ -39,7 +39,10 @@ export function createSimulation({ count = 12, seed = 7 } = {}) {
       status: r < 0.64 ? 'working' : r < 0.84 ? 'waiting' : r < 0.92 ? 'error' : 'stopped',
     };
   });
-  staff.forEach((a) => { if (a.status === 'error') a.message = pick(MESSAGES.error); });
+  staff.filter((a) => a.status === 'error').forEach((a, i) => {
+    a.needsAttention = i % 2 === 0;
+    a.message = pick(a.needsAttention ? MESSAGES.attention : MESSAGES.error);
+  });
   // One clear example from the first second: a broken agent that needs a person.
   Object.assign(staff[7], { status: 'error', needsAttention: true, message: MESSAGES.attention[0] });
 
