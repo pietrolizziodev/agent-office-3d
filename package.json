@@ -1,0 +1,29 @@
+{
+  "name": "agent-office-3d",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A 3D office where every desk is one AI agent or automation. The building grows with the team.",
+  "license": "MIT",
+  "author": "Pietro Lizzio",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --test \"tests/*.test.mjs\"",
+    "test:browser": "playwright test",
+    "measure": "node scripts/measure.mjs",
+    "capture": "node scripts/capture.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

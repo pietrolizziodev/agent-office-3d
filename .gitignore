@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+playwright-report/
+.capture/
+.env
+.env.*
+*.log
+.DS_Store
