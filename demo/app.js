@@ -108,6 +108,7 @@ function drawLegend() {
 }
 
 // ---------- directory ----------
+const describe = (agent) => `${TYPE_TEXT[agent.type]}. ${agent.message || STATUS_SENTENCE[agent.status]}`;
 function row(agent) {
   const open = agent.id === selected;
   const button = el('button', { type: 'button' },
@@ -125,7 +126,7 @@ function row(agent) {
   li.dataset.status = agent.status;
   if (agent.needsAttention) li.dataset.attention = '';
   if (open) {
-    const detail = el('div', { className: 'detail' }, el('p', { textContent: `${TYPE_TEXT[agent.type]}. ${agent.message || STATUS_SENTENCE[agent.status]}` }));
+    const detail = el('div', { className: 'detail' }, el('p', { textContent: describe(agent) }));
     if (agent.needsAttention && !source) {
       const fix = el('button', { type: 'button', textContent: 'Mark as handled' });
       fix.addEventListener('click', () => show(simulation.resolve(agent.id)));
@@ -151,6 +152,8 @@ function updateRows() {
     if (!li) continue;
     li.dataset.status = agent.status;
     li.querySelector('small').textContent = STATUS_TEXT[agent.status];
+    const detail = li.querySelector('.detail p');
+    if (detail) detail.textContent = describe(agent);
   }
 }
 

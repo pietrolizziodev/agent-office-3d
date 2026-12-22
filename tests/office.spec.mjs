@@ -151,14 +151,16 @@ test('an agent can be handled from the directory', async ({ page }) => {
 test('live updates do not move the directory under the mouse', async ({ page }) => {
   await open(page, 'paused&agents=14');
   const row = page.locator('[data-id="agent-10"]');
+  await page.locator('[data-id="agent-12"]').click(); // open: its description has to follow the status
   await row.hover();
   const before = (await row.boundingBox()).y;
   await page.evaluate(() => {
     const { show, simulation } = window.agentOffice; // another agent starts to need a person, which adds a row above
-    show(simulation.list().map((a) => (a.id === 'agent-12' ? { ...a, status: 'error', needsAttention: true } : a)), { live: true });
+    show(simulation.list().map((a) => (a.id === 'agent-12' ? { ...a, status: 'error', message: 'Access expired.', needsAttention: true } : a)), { live: true });
   });
   expect((await row.boundingBox()).y).toBe(before);
   await expect(page.locator('[data-id="agent-12"] small')).toHaveText('Error');
+  await expect(page.locator('.detail p')).toContainText('Access expired.');
   await page.mouse.move(400, 330);
   await expect.poll(async () => (await row.boundingBox()).y).not.toBe(before);
 });
