@@ -36,5 +36,5 @@ export async function build(out) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await build(join(ROOT, 'dist'));
-  console.log('The static site is in dist/. With npm start running, open http://localhost:5173/dist/');
+  console.log('The static site is in dist/. With npm start running, open http://localhost:5173/dist/index.html');
 }

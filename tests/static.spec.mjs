@@ -49,6 +49,7 @@ test('the static version works from a sub-path and has no file it does not need'
   await page.locator('[data-id="agent-08"]').click();
   await expect(page.locator('.detail p')).toContainText('Someone has to');
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => fetch(document.querySelector('link[rel=icon]').href)); // some browsers without a window skip the icon
   await open(page, '?source=demo/agents.json');
   await expect.poll(async () => (await stats(page)).agents).toBe(8);
 
