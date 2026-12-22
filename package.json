@@ -19,7 +19,8 @@
     "test:unit": "node --test \"tests/*.test.mjs\"",
     "test:browser": "playwright test",
     "measure": "node scripts/measure.mjs",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "social": "node scripts/social.mjs"
   },
   "dependencies": {
     "three": "0.188.0"
