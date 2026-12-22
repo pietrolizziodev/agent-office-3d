@@ -181,7 +181,7 @@ test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test('fits the screen, uses less detail and has touch-size buttons', async ({ page }) => {
     await open(page, 'paused&agents=80');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= screen.width)).toBe(true); // innerWidth would grow with the content
     expect((await stats(page)).compact).toBe(true);
     for (const button of await page.locator('.stage button:visible').all()) {
       const box = await button.boundingBox();
