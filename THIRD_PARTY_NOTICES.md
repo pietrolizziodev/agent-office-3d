@@ -5,6 +5,7 @@ This project uses the following third-party work.
 ## Three.js 0.188.0
 
 3D rendering and the orbit camera controls. Installed from npm, not copied into this repository.
+The static version made by `npm run build` contains three unchanged files of it, with the license in `vendor/three/LICENSE`.
 Source: https://github.com/mrdoob/three.js
 
     The MIT License
