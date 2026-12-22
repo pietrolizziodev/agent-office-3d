@@ -54,11 +54,11 @@ export function createSimulation({ count = 12, seed = 7 } = {}) {
   function step(agent) {
     const r = random();
     agent.age++;
-    if (agent.needsAttention) { if (agent.age > 10) set(agent, 'working'); return; }
+    if (agent.needsAttention) { if (agent.age > 3) set(agent, 'working'); return; }
     if (agent.status === 'working') {
-      if (r < 0.36) set(agent, 'waiting');
-      else if (r < 0.52) set(agent, 'error', { message: pick(MESSAGES.error) });
-      else if (r < 0.58) set(agent, 'stopped');
+      if (r < 0.26) set(agent, 'waiting');
+      else if (r < 0.35) set(agent, 'error', { message: pick(MESSAGES.error) });
+      else if (r < 0.39) set(agent, 'stopped');
     } else if (agent.status === 'error') {
       if (r < 0.66) set(agent, 'working');
       else if (r < 0.84) Object.assign(agent, { age: 0, needsAttention: true, message: pick(MESSAGES.attention) });

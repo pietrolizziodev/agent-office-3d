@@ -1,1 +1,192 @@
-# agent-office-3d
+# Agent Office 3D
+
+**See at a glance what your AI agents and automations are doing: each one has a desk, and the building grows with the team.**
+
+![The building grows from an open plan office to a warehouse and a five-floor tower as the number of agents goes from 14 to 80](docs/growth.gif)
+
+[Watch the full demo (docs/demo.mp4)](docs/demo.mp4) · [Run it yourself](#setup)
+
+| Inside, with a broken agent selected | On a phone |
+|---|---|
+| ![Open plan office with 20 agents. One is in error and has a red pin above its desk](docs/open-plan.png) | <img src="docs/phone.png" alt="The same office on a phone" width="260"> |
+
+## The problem
+
+When a team runs five automations, a list is enough. At forty, a list of green and red rows stops working: nobody reads it,
+and the one row that needs a person looks like all the others.
+
+This project shows the same data as a place. Broken agents stand next to a smoking desk. Agents that need a person get a red
+pin that sticks out of the roof, so you see it even from outside the building. And the size of the building tells you how big
+the operation has become without reading a number.
+
+| Agents | Building |
+|---|---|
+| 1 to 6 | Room |
+| 7 to 20 | Open plan |
+| 21 to 50 | Warehouse |
+| 51 and more | Tower, 16 agents per floor |
+
+| Status | What you see |
+|---|---|
+| `working` | sits and types, screen on, green cap |
+| `waiting` | stands beside the desk, yellow cap |
+| `error` | red screen and smoke, red cap |
+| `stopped` | slumped, screen off, grey cap |
+
+Posture and screen repeat what the colour says, and the directory next to the scene has the same information as text you can
+reach with the keyboard.
+
+## Setup
+
+You need [Node.js](https://nodejs.org) 20 or later. Clone this repository, then in its folder:
+
+```sh
+npm install
+npm start
+```
+
+Open http://localhost:5173. There is no build step. The data is fake and changes on its own.
+
+Things to try: drag the slider from 3 to 80, click the agent under the red pin, look from outside, change floor, switch to night.
+
+### Use it in your page
+
+```js
+import { createOffice, createJsonSource } from './src/index.js';
+
+const host = document.querySelector('#office'); // give it a size and position: relative
+const office = createOffice(host);
+
+createJsonSource('/api/agents.json', { intervalMs: 15000 }).subscribe(office.setAgents);
+host.addEventListener('agentselect', (event) => console.log(event.detail.agent));
+```
+
+An agent is a plain object:
+
+```json
+{ "id": "stock", "name": "Stock sync", "type": "workflow", "status": "error", "needsAttention": true, "message": "The login expired." }
+```
+
+`type` is `workflow`, `session`, `service`, `supervisor` or `technician`. The last two walk around: the supervisor does rounds,
+the technician goes to whoever is broken on its floor.
+
+- Without a bundler, copy the import map from [index.html](index.html).
+- `createJsonSource` takes a URL or an array, and a `map` function for data that has another shape.
+  Try it with http://localhost:5173/?source=demo/agents.json
+- For n8n, see [docs/n8n.md](docs/n8n.md). It explains the small server you need so that the API key never reaches the browser.
+- Colours are CSS variables such as `--office-wall`. The list is in [src/palette.js](src/palette.js).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph data [Data]
+    SIM[demo/simulation.js<br>fake agents]
+    JSON[src/json-source.js<br>array or URL]
+  end
+  subgraph module [src: the office]
+    OFFICE[office.js<br>camera, frame loop, picking]
+    LAYOUT[layout.js<br>agents to floor plan]
+    BUILDING[building.js<br>walls, glass, roof]
+    CREW[crew.js<br>desks and agents]
+  end
+  PAGE[demo/app.js<br>slider, directory, legend]
+  SIM --> PAGE
+  JSON --> PAGE
+  PAGE -- "setAgents(list)" --> OFFICE
+  OFFICE -- "agentselect event" --> PAGE
+  OFFICE --> LAYOUT
+  OFFICE --> BUILDING
+  OFFICE --> CREW
+```
+
+The module knows nothing about the page. A list goes in, an event comes out.
+
+## Choices
+
+**Kept**
+
+- **Instanced meshes everywhere.** 80 agents inside the tower take the same 18 draw calls as 20 agents in the open plan.
+  Seen from outside, the tower takes 46. The internal version this project started from needed 175 for a similar view.
+- **The scene goes to sleep.** After 30 seconds without input the loop stops. New data then draws exactly one frame, so a
+  dashboard on a second screen stays correct at almost no cost. The first version woke up for 30 seconds at every update,
+  which with live data means it never slept.
+- **Shadows only from things that stand still.** The shadow map is redrawn when the building or the desks change, not at every
+  frame. Agents get a simple dark disc.
+- **Layout as a pure function.** The rule that decides the shape of the building has no 3D code in it, so its tests run in
+  milliseconds.
+- **No framework and no bundler.** One dependency at run time, Three.js. The demo is made of files you can read as they are.
+
+**Discarded**
+
+- **Beams of light over the agents that need a person.** They were see-through and got lost on a light background. A solid pin,
+  like the ones on an architect's model, is easier to see.
+- **A slow animation while idle.** At 8 frames per second it still kept a small laptop busy, so the scene stops completely.
+- **Status shown on the face.** Agents at work look at their screen and turn their back to the camera. The cap is visible from
+  every side.
+- **A normal screen recording for the video.** Without a graphics card it stutters. `scripts/capture.mjs` moves a fake clock
+  one frame at a time and takes a screenshot at each step.
+
+## A bug worth telling
+
+Going from 3 to 8 agents, some of the new desks could not be clicked. Three.js stores the bounding sphere of an
+`InstancedMesh` at the first render and does not update it when instances are added or moved. Every click outside the old
+sphere was ignored, with no error. The fix is one line that clears the stored sphere before each click.
+
+The test took longer than the fix. The first versions passed with the bug still there: they aimed at the wrong cause, a change
+of floor, and then a tolerance made for fingers, which accepts a tap close to an agent, hid the failure. Now the test fails if
+that line is removed.
+
+## Performance
+
+Measured with `npm run measure` on a cloud machine: Intel Xeon at 2.10 GHz, 4 threads, 16 GB of memory, Linux, Chrome 159,
+**no graphics card** (SwiftShader draws everything on the CPU). Window of 1280 x 720.
+
+| Agents | View | Draw calls | Triangles |
+|---|---|---|---|
+| 3 | inside | 15 | 4,480 |
+| 20 | inside | 18 | 26,578 |
+| 50 | inside | 17 | 65,698 |
+| 80 | inside | 18 | 100,514 |
+| 80 | outside | 46 | 105,658 |
+
+| 80 agents, inside, 10 seconds | Frames | JavaScript per frame | CPU, all Chrome processes |
+|---|---|---|---|
+| moving | 175 | 0.89 ms | 112% of one core |
+| at rest | 0 | none | 1.8% of one core |
+
+Draw calls and triangles are the same on any computer. The CPU figure while moving is high because there is no graphics card.
+Frames per second on a normal computer or phone: **to be measured** (`GPU=1 npm run measure`).
+
+## Tests
+
+```sh
+npx playwright install chromium   # once, or set CHROME_PATH to a Chrome you already have
+npm test
+```
+
+9 unit tests cover the layout, the data and the simulation. 15 browser tests cover the shape of the building, status changes,
+selection, rest, phone layout and the JSON source. Each browser test also fails if the page logs an error.
+
+## Limits
+
+- Made for 3 to 80 agents. More of them only add floors, and nobody has tested how that feels.
+- The office shows what is happening now. There is no history and no alerting.
+- The technician does not cross floors.
+- Only tested in Chrome. Firefox and Safari should work, but nobody has checked.
+- The browser tests run without a graphics card, so they do not catch problems of a specific driver.
+- The module is not published on npm and its API can still change.
+
+## Built with Claude Code
+
+I built this with [Claude Code](https://claude.com/claude-code). I decided what it had to do, the rules and what counts as
+done. Claude Code wrote the code, the tests and these pages, starting from a scene that already runs in a private project of
+mine.
+
+## Author
+
+Pietro Lizzio, software developer. If your team or agency needs something like this, open an issue in this repository.
+
+## License
+
+[MIT](LICENSE). Three.js and the Barlow typeface have their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
