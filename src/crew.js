@@ -215,12 +215,15 @@ export function createCrew(world, palette, { geometry, materials, compact, still
         }
       }
       if (a.needsAttention && s) {
-        const roof = floorShown == null ? plan.height + (plan.shape === 'tower' ? 5 : 2.4) : base + 3.1;
+        // Desks sit above each other in a tower: seen from outside, each floor gets its own place and height.
+        const level = floorShown == null ? desk.floor : 0;
+        const px = desk.x + 0.75 + (floorShown == null ? (level - (plan.floors - 1) / 2) * 0.9 : 0), pz = desk.z - 0.3;
+        const roof = floorShown == null ? plan.height + (plan.shape === 'tower' ? 5 + level * 0.45 : 2.4) : base + 3.1;
         const foot = base + 0.8;
-        put(meshes.masts, pins, desk.x + 0.75, (foot + roof) / 2, desk.z - 0.3, 1, roof - foot, 1);
+        put(meshes.masts, pins, px, (foot + roof) / 2, pz, 1, roof - foot, 1);
         const beat = still ? 1 : 1 + Math.sin(time * 0.004) * 0.07;
         const head = (floorShown == null ? 0.62 : 0.34) * beat;
-        put(meshes.pins, pins, desk.x + 0.75, roof, desk.z - 0.3, head, head, head);
+        put(meshes.pins, pins, px, roof, pz, head, head, head);
         pinOwner[pins++] = i;
       }
     });

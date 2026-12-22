@@ -165,7 +165,7 @@ npx playwright install chromium   # once, or set CHROME_PATH to a Chrome you alr
 npm test
 ```
 
-9 unit tests cover the layout, the data and the simulation. 15 browser tests cover the shape of the building, status changes,
+9 unit tests cover the layout, the data and the simulation. 16 browser tests cover the shape of the building, status changes,
 selection, rest, phone layout and the JSON source. Each browser test also fails if the page logs an error.
 
 ## Limits

@@ -31,7 +31,7 @@ export function createOffice(host, options = {}) {
   const frameMs = 1000 / (compact ? 24 : 30);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, compact ? 1.25 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, compact ? 2 : 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // only things that stand still cast shadows: redraw the map when they change
   const canvas = renderer.domElement;

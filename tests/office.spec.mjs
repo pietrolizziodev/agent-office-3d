@@ -63,6 +63,20 @@ test('a status change reaches the scene, the legend and the directory', async ({
   await expect(page.locator('#legend [data-status=attention] b')).toHaveText('1');
 });
 
+test('pins of agents on different floors do not cover each other', async ({ page }) => {
+  await open(page, 'paused&agents=80&view=outside');
+  await page.evaluate(() => {
+    const { show, simulation } = window.agentOffice; // the same desk on all five floors
+    show(simulation.list().map((a, i) => ({ ...a, status: i % 16 === 7 ? 'error' : 'working', needsAttention: i % 16 === 7 })));
+  });
+  await expect.poll(() => instances(page, 'pins')).toBe(5);
+  const xs = await page.evaluate(() => {
+    const { array } = window.agentOffice.office.scene.getObjectByName('pins').instanceMatrix;
+    return [0, 1, 2, 3, 4].map((i) => array[i * 16 + 12]).sort((a, b) => a - b);
+  });
+  for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThan(0.8);
+});
+
 test('the simulated data changes on its own', async ({ page }) => {
   await open(page, 'agents=14');
   const snapshot = () => page.evaluate(() => JSON.stringify(window.agentOffice.simulation.list()));
