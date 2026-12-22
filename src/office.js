@@ -224,7 +224,8 @@ export function createOffice(host, options = {}) {
   }
 
   // ---------- selection ----------
-  const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), v = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+  const v = new THREE.Vector3(), towardsViewer = new THREE.Vector3();
 
   function placeSelection() {
     const i = selectedId == null ? -1 : indexById(selectedId);
@@ -232,11 +233,12 @@ export function createOffice(host, options = {}) {
     ring.visible = shown;
     if (!shown) { label.hidden = true; return; }
     crew.foot(i, ring.position);
-    crew.anchor(i, v).project(camera);
-    const w = host.clientWidth, h = host.clientHeight, half = label.offsetWidth / 2 + 8;
-    const x = Math.min(w - half, Math.max(half, ((v.x + 1) / 2) * w)), y = Math.max(label.offsetHeight + 8, ((1 - v.y) / 2) * h);
+    // Just below the ring, where it hides neither the agent nor its screen.
+    v.copy(ring.position).addScaledVector(towardsViewer.set(0, 0, 1).applyQuaternion(camera.quaternion).setY(0).normalize(), 0.8).project(camera);
     label.hidden = v.z > 1;
-    label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    const w = host.clientWidth, h = host.clientHeight, half = label.offsetWidth / 2 + 8;
+    const x = Math.min(w - half, Math.max(half, ((v.x + 1) / 2) * w)), y = Math.min(h - label.offsetHeight - 8, ((1 - v.y) / 2) * h);
+    label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 4px)`;
   }
 
   function agentAt(clientX, clientY) {

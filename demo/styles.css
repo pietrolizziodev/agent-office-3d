@@ -36,11 +36,11 @@ ul { list-style: none; }
 .scene { position: absolute; inset: 0; }
 /* Keeps the text readable when the camera is close and the scene runs under it. */
 .stage::before, .stage::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; pointer-events: none; }
-.stage::before { top: 0; height: 170px; background: linear-gradient(var(--page) 50%, transparent); }
-.stage::after { bottom: 0; height: 210px; background: linear-gradient(transparent, var(--page) 60%); }
+.stage::before { top: 0; height: 140px; background: linear-gradient(var(--page) 45%, transparent); }
+.stage::after { bottom: 0; height: 170px; background: linear-gradient(transparent, var(--page) 70%); }
 .scene-note { position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
 
-.intro { position: absolute; z-index: 1; left: 28px; right: 24px; top: 24px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; pointer-events: none; }
+.intro { position: absolute; z-index: 2; left: 28px; right: 24px; top: 24px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; pointer-events: none; }
 h1 { font: 600 34px/1 'Barlow Semi Condensed', sans-serif; letter-spacing: -0.01em; }
 .intro p { max-width: 300px; margin-top: 8px; color: var(--muted); font-size: 16px; line-height: 1.4; }
 
@@ -55,11 +55,11 @@ h1 { font: 600 34px/1 'Barlow Semi Condensed', sans-serif; letter-spacing: -0.01
 /* same marker as in the scene: a pin */
 .legend [data-status='attention'] i { background: linear-gradient(var(--error), var(--error)) center / 2px 100% no-repeat, radial-gradient(circle at 50% 4px, var(--error) 4px, transparent 4.5px); border-radius: 0; height: 14px; }
 
-.lift { position: absolute; z-index: 1; right: 24px; top: 50%; translate: 0 -50%; display: grid; gap: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.lift { position: absolute; z-index: 2; right: 24px; top: 50%; translate: 0 -50%; display: grid; gap: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .lift[hidden] { display: none; }
 .lift button { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: none; font: 600 16px/1 'Barlow Semi Condensed', sans-serif; }
 
-.controls { position: absolute; z-index: 1; left: 28px; right: 24px; bottom: 24px; display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+.controls { position: absolute; z-index: 2; left: 28px; right: 24px; bottom: 24px; display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; pointer-events: none; }
 .controls > * { pointer-events: auto; }
 .size { width: min(520px, 100%); }
 .size[hidden] { display: none; }
@@ -80,7 +80,7 @@ button[aria-pressed='true'] { background: var(--pressed) !important; border-colo
 button[aria-pressed='true'] small { color: inherit; opacity: 0.75; }
 @media (hover: hover) { .shapes button:hover, .buttons button:hover, .lift button:hover { border-color: var(--ink); } }
 
-.agent-office-label { z-index: 1; margin-top: -8px; padding: 4px 10px 5px; border-radius: 4px; background: var(--board); color: var(--board-ink); font-weight: 500; white-space: nowrap; }
+.agent-office-label { z-index: 1; padding: 4px 10px 5px; border-radius: 4px; background: var(--board); color: var(--board-ink); font-weight: 500; white-space: nowrap; }
 
 .directory { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--board); color: var(--board-ink); }
 .directory header { padding: 24px 22px 16px; border-bottom: 1px solid var(--board-line); }
