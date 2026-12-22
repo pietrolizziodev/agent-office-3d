@@ -148,6 +148,21 @@ test('an agent can be handled from the directory', async ({ page }) => {
   expect((await stats(page)).needsAttention).toBe(0);
 });
 
+test('live updates do not move the directory under the mouse', async ({ page }) => {
+  await open(page, 'paused&agents=14');
+  const row = page.locator('[data-id="agent-10"]');
+  await row.hover();
+  const before = (await row.boundingBox()).y;
+  await page.evaluate(() => {
+    const { show, simulation } = window.agentOffice; // another agent starts to need a person, which adds a row above
+    show(simulation.list().map((a) => (a.id === 'agent-12' ? { ...a, status: 'error', needsAttention: true } : a)), { live: true });
+  });
+  expect((await row.boundingBox()).y).toBe(before);
+  await expect(page.locator('[data-id="agent-12"] small')).toHaveText('Error');
+  await page.mouse.move(400, 330);
+  await expect.poll(async () => (await row.boundingBox()).y).not.toBe(before);
+});
+
 test('agents can come from a JSON file', async ({ page }) => {
   await open(page, 'source=demo/agents.json');
   await expect.poll(async () => (await stats(page)).agents).toBe(8);

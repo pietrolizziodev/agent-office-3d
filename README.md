@@ -148,14 +148,14 @@ Measured with `npm run measure` on a cloud machine: Intel Xeon at 2.10 GHz, 4 th
 |---|---|---|---|
 | 3 | inside | 15 | 4,480 |
 | 20 | inside | 18 | 26,578 |
-| 50 | inside | 17 | 65,698 |
+| 50 | inside | 17 | 66,082 |
 | 80 | inside | 18 | 100,514 |
-| 80 | outside | 46 | 105,658 |
+| 80 | outside | 46 | 106,810 |
 
 | 80 agents, inside, 10 seconds | Frames | JavaScript per frame | CPU, all Chrome processes |
 |---|---|---|---|
-| moving | 175 | 0.89 ms | 112% of one core |
-| at rest | 0 | none | 1.8% of one core |
+| moving | 184 | 0.89 ms | 111% of one core |
+| at rest | 0 | none | 1.3% of one core |
 
 Draw calls and triangles are the same on any computer. The CPU figure while moving is high because there is no graphics card.
 Frames per second on a normal computer or phone: **to be measured** (`GPU=1 npm run measure`).
@@ -167,7 +167,7 @@ npx playwright install chromium   # once, or set CHROME_PATH to a Chrome you alr
 npm test
 ```
 
-9 unit tests cover the layout, the data and the simulation. 16 browser tests cover the shape of the building, status changes,
+9 unit tests cover the layout, the data and the simulation. 17 browser tests cover the shape of the building, status changes,
 selection, rest, phone layout and the JSON source. Each browser test also fails if the page logs an error.
 
 ## Limits

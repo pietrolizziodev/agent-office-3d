@@ -139,8 +139,24 @@ const STATUS_SENTENCE = {
   working: 'Busy at the desk.', waiting: 'Ready, waiting for the next job.', error: 'Something failed.', stopped: 'Switched off.',
 };
 
+// While the mouse is over the directory the rows keep their place: a live update must not move a button
+// that someone is about to press. Status changes still show, the new order waits until the mouse leaves.
+let pointing = false;
+$('board').addEventListener('pointerenter', (e) => { pointing = e.pointerType === 'mouse'; });
+$('board').addEventListener('pointerleave', () => { pointing = false; drawBoard(); });
+
+function updateRows() {
+  for (const agent of agents) {
+    const li = $('board').querySelector(`[data-id="${CSS.escape(agent.id)}"]`)?.closest('li');
+    if (!li) continue;
+    li.dataset.status = agent.status;
+    li.querySelector('small').textContent = STATUS_TEXT[agent.status];
+  }
+}
+
 let boardKey = '';
-function drawBoard() {
+function drawBoard({ live = false } = {}) {
+  if (live && pointing) { updateRows(); return; }
   // Rebuild only when something visible changed, so focus and scroll position survive the live updates.
   const key = JSON.stringify([agents.map((a) => [a.id, a.name, a.status, a.needsAttention, a.message]), selected]);
   if (key === boardKey) return;
@@ -160,7 +176,7 @@ function drawBoard() {
 }
 
 // ---------- data ----------
-function show(list) {
+function show(list, { live = false } = {}) {
   agents = list;
   if (selected && !agents.some((a) => a.id === selected)) selected = null;
   office?.setAgents(agents);
@@ -168,15 +184,15 @@ function show(list) {
   $('directory-sub').textContent = `${agents.length} agents, ${(s?.label || SHAPES.find((x) => agents.length <= x.max).label).toLowerCase()}`;
   drawControls();
   drawLegend();
-  drawBoard();
+  drawBoard({ live });
 }
 
 if (source) {
   document.querySelector('.size').hidden = true;
-  createJsonSource(source, { onError: (error) => { $('directory-sub').textContent = `Could not read ${source}: ${error.message}`; } }).subscribe(show);
+  createJsonSource(source, { onError: (error) => { $('directory-sub').textContent = `Could not read ${source}: ${error.message}`; } }).subscribe((list) => show(list, { live: true }));
 } else {
   show(simulation.list());
-  if (!params.has('paused')) setInterval(() => { if (!document.hidden) show(simulation.tick()); }, TICK_MS);
+  if (!params.has('paused')) setInterval(() => { if (!document.hidden) show(simulation.tick(), { live: true }); }, TICK_MS);
 }
 if (params.get('view') === 'outside') { office?.show('outside', { ms: 0 }); drawControls(); }
 

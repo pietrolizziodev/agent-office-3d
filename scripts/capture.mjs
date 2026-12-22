@@ -109,7 +109,8 @@ async function video() {
   await hold(1.2);
   await glide(620, 330, 0.6); // look around
   await page.mouse.down();
-  await glide(330, 345, 1.8);
+  await glide(562, 335, 0.9);
+  await glide(678, 330, 1.3);
   await page.mouse.up();
   await hold(0.3);
   await click('#lift button:nth-child(2)', 0.8); // fourth floor
