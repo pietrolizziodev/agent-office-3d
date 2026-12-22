@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Office</title>
+<meta name="description" content="A 3D office where every desk is one AI agent or automation.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="demo/icon.svg" type="image/svg+xml">
+<link rel="preload" href="demo/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="demo/styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="demo/app.js"></script>
+</head>
+<body>
+<main class="stage">
+  <header class="intro">
+    <div>
+      <h1>Agent Office</h1>
+      <p>Every desk is one AI agent or automation. Hire more and the building grows.</p>
+    </div>
+    <ul class="legend" id="legend" aria-label="Agents by status"></ul>
+  </header>
+
+  <div class="scene" id="scene">
+    <p class="scene-note" id="scene-note" role="status">Opening the office</p>
+    <nav class="lift" id="lift" aria-label="Floors" hidden></nav>
+  </div>
+
+  <section class="controls" aria-label="Controls">
+    <div class="size">
+      <div class="size-head">
+        <label for="count">Agents</label>
+        <output id="count-out" for="count">12</output>
+      </div>
+      <input id="count" type="range" min="3" max="80" value="12">
+      <div class="shapes" id="shapes" role="group" aria-label="Jump to a building"></div>
+    </div>
+    <div class="buttons">
+      <button type="button" id="view">See from outside</button>
+      <button type="button" id="theme">Night</button>
+    </div>
+  </section>
+</main>
+
+<aside class="directory" aria-labelledby="directory-title">
+  <header>
+    <h2 id="directory-title">Directory</h2>
+    <p id="directory-sub"></p>
+  </header>
+  <div class="board" id="board"></div>
+</aside>
+</body>
+</html>

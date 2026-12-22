@@ -1,0 +1,12 @@
+{
+  "agents": [
+    { "id": "boss", "name": "Shift lead", "type": "supervisor", "status": "working" },
+    { "id": "fixer", "name": "On-call technician", "type": "technician", "status": "working" },
+    { "id": "invoices", "name": "Invoice reader", "type": "workflow", "status": "working" },
+    { "id": "leads", "name": "Lead router", "type": "service", "status": "waiting" },
+    { "id": "replies", "name": "Reply writer", "type": "session", "status": "working" },
+    { "id": "stock", "name": "Stock sync", "type": "workflow", "status": "error", "needsAttention": true, "message": "The warehouse login expired. Someone has to renew it." },
+    { "id": "reports", "name": "Weekly report", "type": "session", "status": "stopped" },
+    { "id": "backup", "name": "Nightly backup", "type": "service", "status": "waiting" }
+  ]
+}
