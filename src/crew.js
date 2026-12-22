@@ -250,7 +250,7 @@ export function createCrew(world, palette, { geometry, materials, compact, still
     pickable() {
       if (!meshes) return [];
       const list = [meshes.pins, meshes.heads, meshes.bodies, meshes.furniture];
-      // Three.js caches an InstancedMesh's bounding sphere at the first raycast and never refreshes it.
+      // Three.js caches an InstancedMesh's bounding sphere at the first render and never refreshes it.
       list.forEach((m) => { m.boundingSphere = null; });
       return list;
     },

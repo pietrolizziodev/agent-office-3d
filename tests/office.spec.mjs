@@ -70,20 +70,39 @@ test('the simulated data changes on its own', async ({ page }) => {
   await expect.poll(snapshot, { timeout: 15_000 }).not.toBe(before);
 });
 
-test('clicking an agent selects it, also after changing floor', async ({ page }) => {
+test('clicking a desk selects its agent, also after the team has grown', async ({ page }) => {
+  await page.setViewportSize({ width: 2200, height: 1400 });
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no camera flights: positions are final at once
-  await open(page, 'paused&agents=80');
-  const click = async (id) => {
-    const at = await page.evaluate((x) => window.agentOffice.office.locate(x), id);
+  await open(page, 'paused&agents=3');
+  // Aim at the monitor in a large window: a near miss on a figure is forgiven, which would hide a broken raycast.
+  const clickMonitor = async (index, id) => {
+    const at = await page.evaluate((i) => {
+      const { scene, camera } = window.agentOffice.office;
+      const mesh = scene.getObjectByName('screens');
+      const matrix = mesh.matrixWorld.clone();
+      mesh.getMatrixAt(i, matrix);
+      const p = mesh.position.clone().setFromMatrixPosition(matrix).project(camera);
+      const r = document.querySelector('#scene canvas').getBoundingClientRect();
+      return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
+    }, index);
     await page.mouse.click(at.x, at.y);
     expect((await stats(page)).selected).toBe(id);
     await expect(page.locator(`[data-id="${id}"]`)).toHaveAttribute('aria-expanded', 'true');
   };
-  await click('agent-05');
-  await page.getByRole('button', { name: 'Floor 5' }).click();
-  await click('agent-72'); // failed when the picking bounds of the first floor were reused
+  await clickMonitor(2, 'agent-03');
+  // Three.js caches the picking bounds at the first render, here with three desks. Five more are hired after that.
+  await page.locator('#count').fill('8');
+  await clickMonitor(4, 'agent-05');
   await page.mouse.click(30, 330);
   expect((await stats(page)).selected).toBe(null);
+});
+
+test('a tap next to an agent still finds it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'paused&agents=80');
+  const at = await page.evaluate(() => window.agentOffice.office.locate('agent-14'));
+  await page.mouse.click(at.x + 4, at.y + 18);
+  expect((await stats(page)).selected).toBe('agent-14');
 });
 
 test('the directory opens the floor of the chosen agent', async ({ page }) => {
