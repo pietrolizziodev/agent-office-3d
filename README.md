@@ -2,6 +2,9 @@
 
 **See at a glance what your AI agents and automations are doing: each one has a desk, and the building grows with the team.**
 
+<!-- The demo address works once GitHub Pages is switched on: Settings > Pages > Source: GitHub Actions, then run the "pages" workflow by hand. -->
+**[Open the demo](https://pietrolizziodev.github.io/agent-office-3d/)**. Nothing to install, and the data is fake.
+
 ![The building grows from an open plan office to a warehouse and a five-floor tower as the number of agents goes from 14 to 80](docs/growth.gif)
 
 [Watch the full demo (docs/demo.mp4)](docs/demo.mp4) · [Run it yourself](#setup)
@@ -40,9 +43,11 @@ reach with the keyboard.
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 20 or later. Clone this repository, then in its folder:
+You need [Node.js](https://nodejs.org) 20 or later.
 
 ```sh
+git clone https://github.com/pietrolizziodev/agent-office-3d.git
+cd agent-office-3d
 npm install
 npm start
 ```
@@ -50,6 +55,12 @@ npm start
 Open http://localhost:5173. There is no build step. The data is fake and changes on its own.
 
 Things to try: drag the slider from 3 to 80, click the agent under the red pin, look from outside, change floor, switch to night.
+
+### Put the demo on a web server
+
+`npm run build` copies the page, its fonts, three files of Three.js and the licenses into `dist/`: 27 files, 2.4 MB, 0.6 MB
+when compressed. Every address in it is relative, so it works from any folder of any web server. The
+[pages workflow](.github/workflows/pages.yml) publishes it to GitHub Pages, only when you start it by hand.
 
 ### Use it in your page
 
@@ -167,8 +178,9 @@ npx playwright install chromium   # once, or set CHROME_PATH to a Chrome you alr
 npm test
 ```
 
-9 unit tests cover the layout, the data and the simulation. 17 browser tests cover the shape of the building, status changes,
-selection, rest, phone layout and the JSON source. Each browser test also fails if the page logs an error.
+9 unit tests cover the layout, the data and the simulation. 19 browser tests cover the shape of the building, status changes,
+selection, rest, phone layout, the JSON source and the static version under a sub-path. Each browser test also fails if the
+page logs an error.
 
 ## Limits
 
@@ -188,6 +200,10 @@ mine.
 ## Author
 
 Pietro Lizzio, software developer. If your team or agency needs something like this, open an issue in this repository.
+
+<!-- Uncomment when second-brain-3d is public:
+Another project of mine: [second-brain-3d](https://github.com/pietrolizziodev/second-brain-3d), a folder of Markdown notes seen in 3D in your browser.
+-->
 
 ## License
 
