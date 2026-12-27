@@ -9,6 +9,10 @@
   "exports": {
     ".": "./src/index.js"
   },
+  "files": [
+    "src",
+    "THIRD_PARTY_NOTICES.md"
+  ],
   "engines": {
     "node": ">=20"
   },

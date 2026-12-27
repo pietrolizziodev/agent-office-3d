@@ -64,8 +64,14 @@ when compressed. Every address in it is relative, so it works from any folder of
 
 ### Use it in your page
 
+```sh
+npm install github:pietrolizziodev/agent-office-3d
+```
+
+This also installs Three.js. With Vite or another bundler, that is all:
+
 ```js
-import { createOffice, createJsonSource } from './src/index.js';
+import { createOffice, createJsonSource } from 'agent-office-3d';
 
 const host = document.querySelector('#office'); // give it a size and position: relative
 const office = createOffice(host);
@@ -83,7 +89,9 @@ An agent is a plain object:
 `type` is `workflow`, `session`, `service`, `supervisor` or `technician`. The last two walk around: the supervisor does rounds,
 the technician goes to whoever is broken on its floor.
 
-- Without a bundler, copy the import map from [index.html](index.html).
+- Without a bundler, clone the project, copy `src` and the import map from [index.html](index.html), and import `./src/index.js`.
+- To show it in a page you cannot change much, host `dist/` and use an iframe:
+  `<iframe src="/office/?source=/api/agents.json" style="width:100%;height:600px;border:0"></iframe>`
 - `createJsonSource` takes a URL or an array, and a `map` function for data that has another shape.
   Try it with http://localhost:5173/?source=demo/agents.json
 - For n8n, see [docs/n8n.md](docs/n8n.md). It explains the small server you need so that the API key never reaches the browser.
