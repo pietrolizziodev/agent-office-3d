@@ -207,7 +207,7 @@ mine.
 
 ## Author
 
-Pietro Lizzio, software developer. If your team or agency needs something like this, open an issue in this repository.
+Pietro Lizzio, software developer: [LinkedIn](https://www.linkedin.com/in/pl-dev). If your team or agency needs something like this, open an issue in this repository.
 
 <!-- Uncomment when second-brain-3d is public:
 Another project of mine: [second-brain-3d](https://github.com/pietrolizziodev/second-brain-3d), a folder of Markdown notes seen in 3D in your browser.
