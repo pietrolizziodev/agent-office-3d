@@ -186,6 +186,8 @@ export function createOffice(host, options = {}) {
   function frame(now) {
     raf = 0;
     if (!running || document.hidden) { lastFrame = null; return; }
+    // A busy computer can deliver a frame with the time of the refresh before it: too early, wait for the next one.
+    if (lastFrame != null && now - lastFrame < frameMs - 4) { raf = requestAnimationFrame(frame); return; }
     drawing = true;
     again = false;
     const idle = !flight && !growth && controls.state === -1 && (still || now - lastInput > restAfterMs);

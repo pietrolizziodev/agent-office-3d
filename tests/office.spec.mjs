@@ -141,6 +141,25 @@ test('the scene rests, draws one frame for new data, and wakes on input', async 
   await expect.poll(frames).toBeGreaterThan(atRest + 2);
 });
 
+test('stays at 30 frames per second when the browser hands frames over late', async ({ page }) => {
+  // A busy computer can deliver a frame with the time of the screen refresh before it.
+  await page.addInitScript(() => {
+    const refresh = 1000 / 60;
+    window.requestAnimationFrame = (run) => setTimeout(() => run(Math.floor(performance.now() / refresh) * refresh));
+    window.cancelAnimationFrame = clearTimeout;
+  });
+  await page.setViewportSize({ width: 800, height: 450 });
+  await open(page, 'agents=3');
+  await page.waitForTimeout(500);
+  const { drawn, seconds } = await page.evaluate(async () => {
+    const { office } = window.agentOffice, first = office.stats().framesDrawn, start = performance.now();
+    await new Promise((done) => setTimeout(done, 3000));
+    return { drawn: office.stats().framesDrawn - first, seconds: (performance.now() - start) / 1000 };
+  });
+  expect(drawn / seconds).toBeGreaterThan(15);
+  expect(drawn / seconds).toBeLessThan(31);
+});
+
 test('an agent can be handled from the directory', async ({ page }) => {
   await open(page, 'paused&agents=14');
   await page.locator('[data-id="agent-08"]').click();
