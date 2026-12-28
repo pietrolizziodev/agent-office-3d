@@ -183,7 +183,7 @@ On a laptop (Intel i3-7130U with its built-in HD 620 graphics, on battery, 80 ag
 | | Frames per second | CPU |
 |---|---|---|
 | moving | about 40 | 55% of one core |
-| paused | 0 between updates | 6% of one core |
+| paused | draws only for new data | 6% of one core |
 
 The limit is 30. On a busy computer the browser can deliver a frame late, with the time of the screen refresh before it, and the
 timer let it through. The loop now checks that time, and a test covers the case. Phones: not measured yet.
@@ -195,7 +195,7 @@ npx playwright install chromium   # once, or set CHROME_PATH to a Chrome you alr
 npm test
 ```
 
-9 unit tests cover the layout, the data and the simulation. 19 browser tests cover the shape of the building, status changes,
+9 unit tests cover the layout, the data and the simulation. 20 browser tests cover the shape of the building, status changes,
 selection, rest, phone layout, the JSON source and the static version under a sub-path. Each browser test also fails if the
 page logs an error.
 
