@@ -178,7 +178,7 @@ Measured with `npm run measure` on a cloud machine: Intel Xeon at 2.10 GHz, 4 th
 
 Draw calls and triangles are the same on any computer. The CPU figure while moving is high because there is no graphics card.
 
-On a laptop (Intel i3-7130U with its built-in HD 620 graphics, on battery, 80 agents, inside, live data), before the fix below:
+On a small laptop (integrated graphics, on battery, 80 agents, inside, live data), before the fix below:
 
 | | Frames per second | CPU |
 |---|---|---|
